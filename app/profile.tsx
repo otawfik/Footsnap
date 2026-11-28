@@ -37,7 +37,7 @@ export default function Profile() {
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   return (
-    <Screen tabBar={false}>
+    <Screen tabBar={false} narrow>
       <NavBar back="close" onBack={close} right={<Credits credits={profile.credits} />} />
       <Text style={[type.largeTitle, { marginTop: space.sm, marginBottom: space.xxl }]} accessibilityRole="header">You</Text>
 

@@ -13,7 +13,7 @@ const link = (label: string, href: string, name: React.ComponentProps<typeof Ion
 
 export default function About() {
   return (
-    <Screen tabBar={false}>
+    <Screen tabBar={false} narrow>
       <NavBar title="Data and credits" />
       <View style={styles.head}>
         <Image source={require('../assets/icon.png')} style={styles.icon} />

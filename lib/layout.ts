@@ -109,12 +109,12 @@ export const SHELL_CSS = `
 [data-fs~="tabbar"],[data-fs~="phone-only"]{display:none!important}
 [data-fs~="desktop-only"]{display:flex!important}
 [data-fs~="page"]{max-width:${PAGE.max}px;padding-left:${PAGE.gutterDesktop - PAGE.gutter}px;padding-right:${PAGE.gutterDesktop - PAGE.gutter}px;padding-top:12px}
-[data-fs~="page-narrow"]{max-width:${PAGE.tabletMax + 80}px}
+[data-fs~="page-narrow"]{max-width:${PAGE.tabletMax + 40}px}
 [data-fs~="columns"]{flex-direction:row!important;align-items:flex-start!important;gap:${PAGE.columnGap}px}
 [data-fs~="main"]{flex:1 1 0%!important;min-width:0}
 [data-fs~="rail"]{display:flex!important;flex:none;width:${PAGE.railWidth}px;gap:20px}
 [data-fs~="sticky"]{position:sticky!important;top:16px}
-[data-fs~="grid2"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:0;align-items:start}
+[data-fs~="grid2"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:0;align-items:start}
 [data-fs~="nav-title"]{text-align:left!important;font-size:14px!important}
 [data-fs~="scroll"]{scrollbar-width:thin!important;scrollbar-color:#35507F transparent}
 [data-fs~="scroll"]::-webkit-scrollbar{display:block!important;width:10px}

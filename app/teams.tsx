@@ -12,6 +12,7 @@ import { LEAGUES, LEAGUE_MAP } from '../constants/leagues';
 import { useTeams } from '../hooks/data';
 import { clubColors } from '../lib/colors';
 import { isFavorite, toggleFavorite, useFavorites } from '../lib/storage';
+import { Grid2 } from '../components/layout';
 import { color, font, space, type } from '../constants/design';
 
 export default function Teams() {
@@ -24,7 +25,7 @@ export default function Teams() {
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   return (
-    <Screen tabBar={false}>
+    <Screen tabBar={false} narrow>
       <NavBar title="Your teams" back="close" onBack={close} right={<Pressable onPress={close} hitSlop={10} accessibilityRole="button"><Text style={styles.done}>Done</Text></Pressable>} />
       <Text style={[type.largeTitle, { marginTop: space.sm }]} accessibilityRole="header">Your teams</Text>
       <Text style={[type.body, { marginTop: space.xs, marginBottom: space.xl }]}>Follow clubs and their next match leads Home, ready to pick. Saved on this device only.</Text>
@@ -64,7 +65,8 @@ export default function Teams() {
       ) : teams.loading && !teams.data ? (
         <Skeleton rows={8} height={44} />
       ) : (
-        list.map((t, i) => {
+        <Grid2>
+        {list.map((t, i) => {
           const on = isFavorite(favorites, t.id);
           const colors = clubColors(t.clubColors, t.id);
           const name = t.shortName ?? t.name;
@@ -93,7 +95,8 @@ export default function Teams() {
               }
             />
           );
-        })
+        })}
+        </Grid2>
       )}
     </Screen>
   );
