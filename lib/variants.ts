@@ -68,6 +68,14 @@ export function scoredMatches(season: Match[], minPrior = 30): Match[] {
   return out;
 }
 
+// last season's fit doesn't depend on the spec: one per season array, however many specs are tried
+const lastFits = new WeakMap<Match[], ReturnType<typeof fitMaher>>();
+function lastSeasonFit(key: Match[], lastGames: Match[]) {
+  let f = lastFits.get(key);
+  if (f === undefined) { f = lastGames.length ? fitMaher(lastGames, 120) : null; lastFits.set(key, f); }
+  return f;
+}
+
 /** Expected goals for each scored match (same order as `scoredMatches`), from fits on earlier days. */
 export function poissonRates(last: Match[] | null, season: Match[], spec: PoissonSpec, minPrior = 30): { home: Float64Array; away: Float64Array } {
   const games = season.filter(played).sort(byDate);
@@ -84,7 +92,7 @@ export function poissonRates(last: Match[] | null, season: Match[], spec: Poisso
   const T = index.size;
 
   // the prior: last season's strengths pulled toward average, exactly as lib/model.ts seasonPrior builds it
-  const lastFit = lastGames.length ? fitMaher(lastGames, 120) : null;
+  const lastFit = last ? lastSeasonFit(last, lastGames) : null;
   const prior = lastFit ? priorFrom(lastFit, now, spec.carry) : null;
   const pa = new Float64Array(T).fill(1);
   const pd = new Float64Array(T).fill(1);
