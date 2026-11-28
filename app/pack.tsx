@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.bg, overflow: 'hidden' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.gutter, paddingBottom: space.x3 },
   under: { marginTop: space.x3, gap: space.xs, alignItems: 'center' },
-  actions: { marginTop: space.xxl, alignSelf: 'stretch', maxWidth: 420, width: '100%' },
+  actions: { marginTop: space.xxl, alignSelf: 'center', maxWidth: 420, width: '100%' },
   teaser: { height: 28, justifyContent: 'center', alignItems: 'center' },
   outcomeSlot: { height: 44, marginTop: space.lg, justifyContent: 'center', alignItems: 'center' },
   outcome: { alignItems: 'center' },
@@ -538,5 +538,5 @@ const styles = StyleSheet.create({
   newText: { fontFamily: font.bold, fontSize: 13, letterSpacing: 0.8, color: color.onAccent },
   summary: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.gutter, paddingVertical: space.x3, gap: space.xxl },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: space.md, rowGap: space.lg, maxWidth: 3 * 110 + 2 * space.md },
-  summaryActions: { alignSelf: 'stretch', maxWidth: 420, width: '100%', gap: space.md },
+  summaryActions: { alignSelf: 'center', maxWidth: 420, width: '100%', gap: space.md },
 });
