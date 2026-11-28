@@ -21,6 +21,9 @@ import { lookOf } from '../../lib/collection';
 import { clubColors } from '../../lib/colors';
 import { SHOW_CRESTS } from '../../services/api';
 import { color, font, space, type } from '../../constants/design';
+import { Columns, Grid2, Main, Rail, useBreakpoint } from '../../components/layout';
+import { MiniTable, RailCard } from '../../components/Rails';
+import { chartHeight, gridColumns } from '../../lib/layout';
 
 const ordinal = (n: number) => {
   const teen = n % 100 >= 11 && n % 100 <= 13;
@@ -41,6 +44,7 @@ export default function Club() {
   const [favorites, setFavorites] = useFavorites();
   const [picks, setPicks] = usePicks();
   const { width } = useWindowDimensions();
+  const bp = useBreakpoint();
   const [tab, setTab] = useState(0);
   const [proj, setProj] = useState<Projection | null>(null);
   const matches = useMemo(() => season.data?.matches ?? [], [season.data]);
@@ -52,7 +56,7 @@ export default function Club() {
   const ratings = useMemo(() => fitSeason(matches, prior), [matches, prior]);
   const owned = collection[String(league.id)] ?? {};
   const followed = isFavorite(favorites, teamId);
-  const contentW = Math.min(width, 600) - space.gutter * 2;
+  const contentW = bp.desktop ? bp.main : Math.min(width, 600) - space.gutter * 2;
 
   useEffect(() => {
     setProj(null);
@@ -71,8 +75,10 @@ export default function Club() {
   const name = team?.shortName ?? row?.team.shortName ?? row?.team.name ?? 'Club';
   const form = recentForm(matches, teamId);
   const venueOf = (tid: number) => teams.data?.teams.find((t) => t.id === tid)?.venue ?? undefined;
-  const cols = 3;
-  const cardW = Math.floor((contentW - 20) / cols);
+  // the squad: three across on a phone, as many 140 px cards as the column holds on a wide screen
+  const wideGrid = bp.desktop ? gridColumns(contentW, 140, 10, { minCols: 4, maxCols: 6 }) : null;
+  const cols = wideGrid ? wideGrid.cols : 3;
+  const cardW = wideGrid ? wideGrid.cell : Math.floor((contentW - 20) / cols);
 
   const follow = () => {
     tap('light');
@@ -97,7 +103,7 @@ export default function Club() {
       </View>
 
       {/* the club in its kit: the field runs under the nav bar and fades into the ground */}
-      <Bleed style={{ marginTop: 4 }}>
+      <Bleed style={{ marginTop: 4 }} hero>
         <KitField colors={cc} height={190} fade={0.62}>
           <View style={styles.crest} pointerEvents="none">
             {SHOW_CRESTS && team?.crest ? <Image source={{ uri: team.crest }} style={{ width: 72, height: 72 }} resizeMode="contain" accessibilityLabel={`${name} crest`} /> : <KitChip colors={cc} size={64} />}
@@ -113,6 +119,8 @@ export default function Club() {
         {team?.venue || team?.coach?.name ? <Text style={type.footnote}>{[team?.coach?.name ? `Coach ${team.coach.name}` : null, team?.venue].filter(Boolean).join(' · ')}</Text> : null}
       </View>
 
+      <Columns>
+      <Main>
       <Segmented options={['Fixtures', 'Squad', 'Stats']} value={tab} onChange={setTab} style={{ marginBottom: space.lg }} />
 
       {season.loading && !season.data ? (
@@ -122,6 +130,7 @@ export default function Club() {
           {next.length ? (
             <View style={{ paddingBottom: space.xl }}>
               <Overline right="Free · points only">Next up</Overline>
+              <Grid2>
               {next.map((m, i) => {
                 const group = m.matchday ? matches.filter((x) => x.matchday === m.matchday) : [m];
                 const other = pressedIn(picks, group.filter((x) => x.id !== m.id));
@@ -144,11 +153,13 @@ export default function Club() {
                   />
                 );
               })}
+              </Grid2>
             </View>
           ) : null}
           {last.length ? (
             <View>
               <Overline>Results</Overline>
+              <Grid2>
               {last.map((m, i) => (
                 <CompactMatchRow
                   key={m.id}
@@ -161,6 +172,7 @@ export default function Club() {
                   divider={i < last.length - 1}
                 />
               ))}
+              </Grid2>
             </View>
           ) : null}
           {!next.length && !last.length ? <Empty icon="calendar-outline" title="No fixtures yet" /> : null}
@@ -187,7 +199,7 @@ export default function Club() {
           {traj.length > 1 ? (
             <View style={{ paddingBottom: space.xl }}>
               <Overline>League position</Overline>
-              <LineChart width={contentW} invert yMin={1} yMax={standings.table.length || 20} series={[{ label: name, points: traj.map((t) => ({ x: t.matchday, y: t.position })) }]} yLabel="Position" />
+              <LineChart width={contentW} height={bp.desktop ? chartHeight(contentW, 3, 200, 260) : undefined} invert yMin={1} yMax={standings.table.length || 20} series={[{ label: name, points: traj.map((t) => ({ x: t.matchday, y: t.position })) }]} yLabel="Position" />
             </View>
           ) : null}
           {row ? (
@@ -224,6 +236,15 @@ export default function Club() {
           )}
         </View>
       )}
+      </Main>
+      <Rail>
+        {bp.desktop && standings.table.length ? (
+          <RailCard title={`${league.name} table`} flush>
+            <MiniTable table={standings.table} competitionId={league.id} colors={colors} mark={new Set([teamId])} limit={league.id === 2001 ? 12 : undefined} />
+          </RailCard>
+        ) : null}
+      </Rail>
+      </Columns>
     </Screen>
   );
 }
