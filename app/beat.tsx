@@ -24,6 +24,7 @@ import { locked } from '../lib/picks';
 import { useForecasts } from '../lib/storage';
 import type { ClubColors } from '../lib/colors';
 import type { Match } from '../lib/types';
+import { Columns, Main, Rail, useBreakpoint } from '../components/layout';
 import { color, font, radius, space, type } from '../constants/design';
 import { LEAGUES, type League } from '../constants/leagues';
 
@@ -43,6 +44,7 @@ export default function BeatTheModel() {
   const colors = useClubColors(league);
   const [forecasts, setForecasts, ready] = useForecasts();
   const [leagues, setLeagues] = useState(false);
+  const bp = useBreakpoint();
 
   // the model's forecasts and your record wait for last season's results, so the model is scored as the app ships it
   const scoring = ready && priorReady;
@@ -117,46 +119,10 @@ export default function BeatTheModel() {
       ) : loading || !record || !overall ? (
         <Skeleton rows={4} height={96} gap={space.lg} />
       ) : (
-        <>
-          <View style={styles.hero}>
-            <View accessible accessibilityLabel={recordLabel(overall, lead)}>
-              <View style={styles.vs}>
-                <Side label="You" value={overall.you} best={lead === 'you'} />
-                <Text style={styles.vsText}>vs</Text>
-                <Side label="Model" value={overall.model} best={lead === 'model'} right />
-              </View>
-              <Text style={type.headline}>
-                {lead === 'you' ? "You're ahead" : lead === 'model' ? 'The model is ahead' : lead === 'level' ? 'Level' : 'No matches scored yet'}
-              </Text>
-              <Text style={[type.body, styles.sub]}>
-                {overall.n
-                  ? `Average Brier score on ${overall.n} finished ${overall.n === 1 ? 'match' : 'matches'} you both called${counted > 1 ? `, across ${counted} competitions` : ''}. Lower is better. You were closer on ${overall.youCloser}, the model on ${overall.modelCloser}${overall.level ? `, ${overall.level} level` : ''}.`
-                  : 'Call a fixture below. It\'s scored when the match finishes, with the same Brier score the model gets.'}
-                {overall.waiting ? ` ${overall.waiting} ${overall.waiting === 1 ? 'call is' : 'calls are'} waiting for full time.` : ''}
-                {overall.noModel ? ` ${overall.noModel} not scored: the model had no forecast that early in the season.` : ''}
-                {overall.late ? ` ${overall.late} not scored: changed after kick-off.` : ''}
-                {pending.length ? ` Still loading your calls in ${names(pending)}.` : ''}
-              </Text>
-            </View>
-            {unloaded.length ? (
-              <Text style={[type.footnote, styles.sub]}>
-                Couldn't load {names(unloaded)}, so {unloaded.length === 1 ? 'its' : 'their'} calls aren't counted here.{' '}
-                <Text style={styles.link} onPress={seasons.retry} accessibilityRole="button">
-                  Try again
-                </Text>
-              </Text>
-            ) : null}
-          </View>
-
-          {parts.length > 1 ? (
-            <View style={styles.sec}>
-              <SectionHeader title="By competition" />
-              {parts.map((p, i) => (
-                <CompetitionRow key={p.league.id} part={p} current={p.league.id === league.id} last={i === parts.length - 1} onPress={() => setLeague(p.league)} />
-              ))}
-            </View>
-          ) : null}
-
+        bp.desktop ? (
+          /* wide screens: the calls in the main column, your record and how it's scored beside them */
+          <Columns>
+            <Main>
           <View style={styles.sec}>
             <SectionHeader title="Make your calls" />
             <Text style={[type.footnote, styles.note]}>
@@ -187,7 +153,6 @@ export default function BeatTheModel() {
             ) : null}
           </View>
           <ShareCardSheet card={sharing} onClose={() => setSharing(null)} />
-
           {record.n ? (
             <View style={styles.sec}>
               <SectionHeader title="Match by match" />
@@ -199,7 +164,46 @@ export default function BeatTheModel() {
               ))}
             </View>
           ) : null}
-
+          <LastSeason thisSeason={season.data?.matches} />
+            </Main>
+            <Rail>
+          <View style={styles.hero}>
+            <View accessible accessibilityLabel={recordLabel(overall, lead)}>
+              <View style={styles.vs}>
+                <Side label="You" value={overall.you} best={lead === 'you'} />
+                <Text style={styles.vsText}>vs</Text>
+                <Side label="Model" value={overall.model} best={lead === 'model'} right />
+              </View>
+              <Text style={type.headline}>
+                {lead === 'you' ? "You're ahead" : lead === 'model' ? 'The model is ahead' : lead === 'level' ? 'Level' : 'No matches scored yet'}
+              </Text>
+              <Text style={[type.body, styles.sub]}>
+                {overall.n
+                  ? `Average Brier score on ${overall.n} finished ${overall.n === 1 ? 'match' : 'matches'} you both called${counted > 1 ? `, across ${counted} competitions` : ''}. Lower is better. You were closer on ${overall.youCloser}, the model on ${overall.modelCloser}${overall.level ? `, ${overall.level} level` : ''}.`
+                  : 'Call a fixture below. It\'s scored when the match finishes, with the same Brier score the model gets.'}
+                {overall.waiting ? ` ${overall.waiting} ${overall.waiting === 1 ? 'call is' : 'calls are'} waiting for full time.` : ''}
+                {overall.noModel ? ` ${overall.noModel} not scored: the model had no forecast that early in the season.` : ''}
+                {overall.late ? ` ${overall.late} not scored: changed after kick-off.` : ''}
+                {pending.length ? ` Still loading your calls in ${names(pending)}.` : ''}
+              </Text>
+            </View>
+            {unloaded.length ? (
+              <Text style={[type.footnote, styles.sub]}>
+                Couldn't load {names(unloaded)}, so {unloaded.length === 1 ? 'its' : 'their'} calls aren't counted here.{' '}
+                <Text style={styles.link} onPress={seasons.retry} accessibilityRole="button">
+                  Try again
+                </Text>
+              </Text>
+            ) : null}
+          </View>
+          {parts.length > 1 ? (
+            <View style={styles.sec}>
+              <SectionHeader title="By competition" />
+              {parts.map((p, i) => (
+                <CompetitionRow key={p.league.id} part={p} current={p.league.id === league.id} last={i === parts.length - 1} onPress={() => setLeague(p.league)} />
+              ))}
+            </View>
+          ) : null}
           {calibration ? (
             <View style={styles.sec}>
               <SectionHeader title="How sure, how often right" />
@@ -221,9 +225,125 @@ export default function BeatTheModel() {
               </Text>
             </View>
           ) : null}
-
+          <View style={styles.sec}>
+            <SectionHeader title="How it's scored" />
+            <Text style={type.body}>
+              The Brier score adds up the squared gaps between the chances given and what happened, over home win, draw and away
+              win. Calling the result at 90% scores 0.015; getting it wrong at 90% scores 1.715, so being sure costs a lot when
+              you're wrong. A third each scores 0.667 every time.
+            </Text>
+            <Text style={[type.body, { marginTop: space.md }]}>
+              The model's forecast is fitted on the results before the match's day only, the same one scored on{' '}
+              <Text style={styles.link} onPress={() => router.push('/model')} accessibilityRole="link">
+                How good is the model?
+              </Text>{' '}
+              Only finished matches with a call from you made before kick-off are scored. Your calls stay on this device.
+            </Text>
+          </View>
+            </Rail>
+          </Columns>
+        ) : (
+        <>
+          <View style={styles.hero}>
+            <View accessible accessibilityLabel={recordLabel(overall, lead)}>
+              <View style={styles.vs}>
+                <Side label="You" value={overall.you} best={lead === 'you'} />
+                <Text style={styles.vsText}>vs</Text>
+                <Side label="Model" value={overall.model} best={lead === 'model'} right />
+              </View>
+              <Text style={type.headline}>
+                {lead === 'you' ? "You're ahead" : lead === 'model' ? 'The model is ahead' : lead === 'level' ? 'Level' : 'No matches scored yet'}
+              </Text>
+              <Text style={[type.body, styles.sub]}>
+                {overall.n
+                  ? `Average Brier score on ${overall.n} finished ${overall.n === 1 ? 'match' : 'matches'} you both called${counted > 1 ? `, across ${counted} competitions` : ''}. Lower is better. You were closer on ${overall.youCloser}, the model on ${overall.modelCloser}${overall.level ? `, ${overall.level} level` : ''}.`
+                  : 'Call a fixture below. It\'s scored when the match finishes, with the same Brier score the model gets.'}
+                {overall.waiting ? ` ${overall.waiting} ${overall.waiting === 1 ? 'call is' : 'calls are'} waiting for full time.` : ''}
+                {overall.noModel ? ` ${overall.noModel} not scored: the model had no forecast that early in the season.` : ''}
+                {overall.late ? ` ${overall.late} not scored: changed after kick-off.` : ''}
+                {pending.length ? ` Still loading your calls in ${names(pending)}.` : ''}
+              </Text>
+            </View>
+            {unloaded.length ? (
+              <Text style={[type.footnote, styles.sub]}>
+                Couldn't load {names(unloaded)}, so {unloaded.length === 1 ? 'its' : 'their'} calls aren't counted here.{' '}
+                <Text style={styles.link} onPress={seasons.retry} accessibilityRole="button">
+                  Try again
+                </Text>
+              </Text>
+            ) : null}
+          </View>
+          {parts.length > 1 ? (
+            <View style={styles.sec}>
+              <SectionHeader title="By competition" />
+              {parts.map((p, i) => (
+                <CompetitionRow key={p.league.id} part={p} current={p.league.id === league.id} last={i === parts.length - 1} onPress={() => setLeague(p.league)} />
+              ))}
+            </View>
+          ) : null}
+          <View style={styles.sec}>
+            <SectionHeader title="Make your calls" />
+            <Text style={[type.footnote, styles.note]}>
+              Pick a result and how sure you are. Lean puts 50% on it, Likely 70%, Sure 90%, and the rest is split between the
+              other two. Calls lock at kick-off, when the model's forecast is shown.
+            </Text>
+            {md && days.length ? <Stepper value={md} min={days[0]} max={days[days.length - 1]} onChange={setMd} label={`Matchday ${md} of ${days[days.length - 1]}`} /> : null}
+            {!fixtures.length ? (
+              <Empty icon="calendar-outline" title="Nothing scheduled" text="New fixtures appear here as soon as they're announced." />
+            ) : (
+              fixtures.map((m, i) => (
+                <FixtureCall
+                  key={m.id}
+                  m={m}
+                  first={i === 0 || dayHeader(m.utcDate) !== dayHeader(fixtures[i - 1].utcDate)}
+                  f={forecasts[String(m.id)]}
+                  model={modelFor(m)}
+                  scored={byId.get(m.id)}
+                  colors={[colors.get(m.homeTeam.id), colors.get(m.awayTeam.id)]}
+                  onOutcome={(o) => setForecasts((all) => applyOutcome(all, m, league.id, o))}
+                  onConfidence={(c) => setForecasts((all) => applyConfidence(all, m, c))}
+                  onOpen={() => openMatch(m, league.id)}
+                />
+              ))
+            )}
+            {scoredHere.length ? (
+              <Button label={md ? 'Share this matchday' : 'Share these results'} icon="share-outline" kind="secondary" onPress={share} style={{ marginTop: space.lg }} />
+            ) : null}
+          </View>
+          <ShareCardSheet card={sharing} onClose={() => setSharing(null)} />
+          {record.n ? (
+            <View style={styles.sec}>
+              <SectionHeader title="Match by match" />
+              <Text style={[type.footnote, styles.note]}>
+                {parts.length > 1 ? `${league.name}. ` : ''}Brier score per match, you then the model. Lower is better; 0 is perfect, 2 is as wrong as it gets.
+              </Text>
+              {record.rows.map((r, i) => (
+                <ScoredRow key={r.match.id} r={r} last={i === record.rows.length - 1} onPress={() => openMatch(r.match, league.id)} />
+              ))}
+            </View>
+          ) : null}
+          {calibration ? (
+            <View style={styles.sec}>
+              <SectionHeader title="How sure, how often right" />
+              <View style={styles.cmp}>
+                {calibration.map((l) => (
+                  <View key={l.label} style={styles.cmpRow} accessible accessibilityLabel={`${l.label}, ${l.p * 100}%: right ${l.right} of ${l.n}`}>
+                    <Text style={styles.cmpLabel}>
+                      {l.label} ({l.p * 100}%)
+                    </Text>
+                    <Text style={[styles.cmpValue, { color: color.text }]}>
+                      right {l.right} of {l.n}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+              <Text style={[type.footnote, { marginTop: space.sm }]}>
+                Your {overall.n} scored calls{counted > 1 ? ', every competition' : ''}. If your confidence is well judged, Lean comes true about half the time, Likely 7 in
+                10, Sure 9 in 10. These are small counts: one result moves them a lot, so read them as a hint.
+              </Text>
+            </View>
+          ) : null}
           <LastSeason thisSeason={season.data?.matches} />
-
           <View style={styles.sec}>
             <SectionHeader title="How it's scored" />
             <Text style={type.body}>
@@ -240,6 +360,7 @@ export default function BeatTheModel() {
             </Text>
           </View>
         </>
+        )
       )}
     </Screen>
   );

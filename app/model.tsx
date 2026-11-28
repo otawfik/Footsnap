@@ -12,6 +12,7 @@ import { Screen, NavBar, SectionHeader, Row, Skeleton, teamName } from '../compo
 import { useLeague } from '../context/league';
 import { useRatings } from '../hooks/data';
 import { backtestCalls, brier, calibration, chanceOf, COIN_BRIER, pick, upsets, type Call } from '../lib/model';
+import { Grid2, fs, useBreakpoint } from '../components/layout';
 import { color, font, radius, space, type } from '../constants/design';
 
 const MIN_PRIOR = 30;
@@ -35,6 +36,7 @@ export default function ModelReport() {
   const { league } = useLeague();
   const { data, loading, prior } = useRatings(league);
   const { width } = useWindowDimensions();
+  const bp = useBreakpoint();
   const calls = useMemo(() => backtestCalls(data?.matches ?? [], MIN_PRIOR, prior), [data, prior]);
   const n = calls.length;
   const right = calls.filter((c) => pick(c.p) === c.o).length;
@@ -46,7 +48,7 @@ export default function ModelReport() {
   };
   const bins = useMemo(() => calibration(calls, 5), [calls]);
   const miss = useMemo(() => upsets(calls, 5), [calls]);
-  const W = Math.min(width - space.lg * 2, 420);
+  const W = bp.desktop ? 400 : Math.min(width - space.lg * 2, 420);
 
   return (
     <Screen tabBar={false}>
@@ -62,12 +64,14 @@ export default function ModelReport() {
           <View style={styles.hero}>
             <Text style={styles.big}>{pct(right / n)}</Text>
             <Text style={type.headline}>of results called right</Text>
-            <Text style={[type.body, styles.sub]}>
+            <Text style={[type.body, styles.sub]} {...fs('prose')}>
               {n} {league.name} games this season, each forecast before kick-off from the results before it, never after. Always
               backing the home side gets {pct(home / n)}.
             </Text>
           </View>
 
+          {/* wide screens: the sections two across, so each chart sits beside the next rather than under a full-width line */}
+          <Grid2 style={bp.desktop ? { columnGap: 56 } : undefined}>
           <View style={styles.sec}>
             <SectionHeader title="Brier score" />
             <Text style={[type.footnote, styles.note]}>How far the forecasts were from what happened. Lower is better; 0 is perfect.</Text>
@@ -154,6 +158,7 @@ export default function ModelReport() {
               score over the first ten rounds from 0.628 to 0.597.
             </Text>
           </View>
+          </Grid2>
         </>
       )}
     </Screen>
